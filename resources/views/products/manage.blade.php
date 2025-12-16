@@ -89,6 +89,12 @@
                             class="px-4 py-2 rounded-xl text-coffee-700 hover:bg-coffee-100 transition-all duration-200 font-medium">
                             📋 Riwayat
                         </a>
+                        {{-- Laporan Keuangan hidden
+                        <a href="{{ route('reports.index') }}"
+                            class="px-4 py-2 rounded-xl text-coffee-700 hover:bg-coffee-100 transition-all duration-200 font-medium">
+                            📊 Laporan
+                        </a>
+                        --}}
                     </div>
 
                     <!-- User Info -->

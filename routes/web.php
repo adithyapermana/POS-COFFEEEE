@@ -38,4 +38,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/products', [PosController::class, 'storeProduct'])->name('products.store');
     Route::put('/products/{id}', [PosController::class, 'updateProduct'])->name('products.update');
     Route::delete('/products/{id}', [PosController::class, 'destroyProduct'])->name('products.destroy');
+    // Route::get('/reports', [PosController::class, 'reports'])->name('reports.index'); // Hidden - Laporan Keuangan
 });

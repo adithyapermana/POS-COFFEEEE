@@ -86,7 +86,10 @@ class PosController extends Controller
                     'invoice_number' => 'INV-' . time(),
                     'customer_name' => $request->customer_name ?? 'Guest',
                     'total_price' => $request->total_amount,
-                    'status' => 'paid'
+                    'status' => 'paid',
+                    'payment_method' => $request->payment_method ?? 'cash',
+                    'cash_received' => $request->cash_received ?? $request->total_amount,
+                    'change_amount' => $request->change_amount ?? 0,
                 ]);
 
                 foreach ($request->cart as $item) {
@@ -164,5 +167,72 @@ class PosController extends Controller
         unset($orderData['items']);
         
         return response()->json($orderData);
+    }
+
+    // Laporan Keuangan
+    public function reports(Request $request)
+    {
+        $now = now();
+        
+        // Orders today
+        $ordersToday = Order::whereDate('created_at', $now->toDateString())->get();
+        
+        // Orders this week
+        $startOfWeek = $now->copy()->startOfWeek();
+        $endOfWeek = $now->copy()->endOfWeek();
+        $ordersThisWeek = Order::whereBetween('created_at', [$startOfWeek, $endOfWeek])->get();
+        
+        // Orders this month
+        $ordersThisMonth = Order::whereYear('created_at', $now->year)
+            ->whereMonth('created_at', $now->month)
+            ->with('items.product')
+            ->latest()
+            ->get();
+        
+        // All orders
+        $allOrders = Order::all();
+        
+        // Daily revenue for chart (last 7 days)
+        $dailyRevenue = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i);
+            $revenue = Order::whereDate('created_at', $date->toDateString())->sum('total_price');
+            $dailyRevenue[] = [
+                'date' => $date->format('d M'),
+                'day' => $date->locale('id')->dayName,
+                'revenue' => $revenue
+            ];
+        }
+        
+        // Monthly revenue (last 6 months)
+        $monthlyRevenue = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $revenue = Order::whereYear('created_at', $date->year)
+                ->whereMonth('created_at', $date->month)
+                ->sum('total_price');
+            $monthlyRevenue[] = [
+                'month' => $date->locale('id')->monthName . ' ' . $date->year,
+                'revenue' => $revenue
+            ];
+        }
+        
+        // Top selling products
+        $topProducts = OrderItem::selectRaw('product_id, SUM(quantity) as total_qty, SUM(quantity * price) as total_revenue')
+            ->groupBy('product_id')
+            ->orderByDesc('total_qty')
+            ->limit(5)
+            ->with('product')
+            ->get();
+        
+        return view('reports.index', compact(
+            'ordersToday',
+            'ordersThisWeek',
+            'ordersThisMonth',
+            'allOrders',
+            'dailyRevenue',
+            'monthlyRevenue',
+            'topProducts'
+        ));
     }
 }

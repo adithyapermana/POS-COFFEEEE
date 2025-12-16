@@ -90,6 +90,14 @@
                             class="px-4 py-2 rounded-xl bg-coffee-600 text-white font-medium shadow-md">
                             📋 Riwayat
                         </a>
+                        {{-- Laporan Keuangan hidden
+                        @if(Auth::user()->role === 'admin')
+                        <a href="{{ route('reports.index') }}"
+                            class="px-4 py-2 rounded-xl text-coffee-700 hover:bg-coffee-100 transition-all duration-200 font-medium">
+                            📊 Laporan
+                        </a>
+                        @endif
+                        --}}
                     </div>
 
                     <!-- User Info -->
@@ -351,6 +359,10 @@
                                 </div>
                             `).join('');
 
+                            // Payment info
+                            const cashReceived = order.cash_received || order.total_price;
+                            const changeAmount = order.change_amount || 0;
+
                             Swal.fire({
                                 title: '<span style="font-size: 20px;">🧾 Detail Transaksi</span>',
                                 html: `
@@ -377,15 +389,26 @@
                                             ${itemsHtml}
                                         </div>
                                         
-                                        <div style="background: #fdf8f3; padding: 15px; border-radius: 12px; border: 1px solid #f3d5bc;">
+                                        <div style="background: #fdf8f3; padding: 15px; border-radius: 12px; border: 1px solid #f3d5bc; margin-bottom: 15px;">
                                             <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold;">
                                                 <span style="color: #6f3a20;">TOTAL</span>
                                                 <span style="color: #a65d2e;">Rp ${this.formatRupiah(order.total_price)}</span>
                                             </div>
                                         </div>
+
+                                        <div style="background: linear-gradient(135deg, #fdf8f3 0%, #f9ebe0 100%); padding: 15px; border-radius: 12px; border: 2px solid #e8d5c4; margin-bottom: 15px;">
+                                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                                <span style="color: #5c4033; font-weight: 600;">💵 Uang Diterima</span>
+                                                <span style="font-weight: 700; color: #5c4033;">Rp ${this.formatRupiah(cashReceived)}</span>
+                                            </div>
+                                            <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 2px dashed #d4a574;">
+                                                <span style="color: #059669; font-weight: 700; font-size: 16px;">🎉 Kembalian</span>
+                                                <span style="font-weight: 800; font-size: 20px; color: #059669;">Rp ${this.formatRupiah(changeAmount)}</span>
+                                            </div>
+                                        </div>
                                         
-                                        <div style="background: #d1fae5; padding: 12px; border-radius: 8px; text-align: center; margin-top: 15px;">
-                                            <span style="color: #065f46; font-weight: 600;">✓ Pembayaran Berhasil</span>
+                                        <div style="background: #d1fae5; padding: 12px; border-radius: 8px; text-align: center;">
+                                            <span style="color: #065f46; font-weight: 600;">✓ Pembayaran Cash Berhasil</span>
                                         </div>
                                     </div>
                                 `,
